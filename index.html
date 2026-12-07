@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Bucks2Bar — Your year, at a glance</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19231f;
+      --muted: #78827c;
+      --line: #e8ebe6;
+      --paper: #ffffff;
+      --canvas: #f6f7f4;
+      --green: #237a57;
+      --green-soft: #e9f4ed;
+      --orange: #e5a15e;
+      --button-pink: #f3bfd0;
+      --button-pink-active: #eda7bd;
+      --shadow: 0 16px 48px rgba(32, 48, 39, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      background: var(--button-pink);
+      color: #542638;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+    button:hover { background: var(--button-pink-active); }
+    button:focus-visible {
+      outline: 3px solid rgba(195, 86, 124, 0.3);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 38px 0 64px;
+    }
+
+    .topbar, .brand, .profile, .heading-row, .tabs, .panel-heading, .legend, .legend-item {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar { justify-content: space-between; margin-bottom: 52px; }
+    .brand { gap: 11px; font-size: 17px; font-weight: 750; letter-spacing: -0.5px; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green);
+      color: white;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .profile { gap: 10px; color: var(--muted); font-size: 13px; }
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 50%;
+      background: #e9e9dc;
+      color: #5b654f;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(30px, 4vw, 42px); letter-spacing: -1.8px; line-height: 1.1; }
+    .intro { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+    .heading-row { justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+    .year-label {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      color: #39443e;
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+    .summary-card {
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+    }
+    .summary-label { margin: 0 0 12px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .summary-value { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -0.8px; }
+    .summary-value.net { color: var(--green); }
+
+    .workspace {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .tabs {
+      gap: 28px;
+      height: 60px;
+      padding: 0 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tab {
+      position: relative;
+      align-self: center;
+      min-height: 34px;
+      padding: 0 14px;
+      color: #754255;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--button-pink-active);
+      color: #542638;
+    }
+    .tab[aria-selected="true"]::after {
+      position: absolute;
+      right: 9px;
+      bottom: 3px;
+      left: 9px;
+      height: 2px;
+      background: #c85c7d;
+      border-radius: 2px;
+      content: "";
+    }
+    input:focus-visible {
+      outline: 3px solid rgba(35, 122, 87, 0.24);
+      outline-offset: 2px;
+    }
+    .panel { padding: 25px 26px 28px; }
+    .panel[hidden] { display: none; }
+    .panel-heading { justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    h2 { margin: 0; font-size: 15px; letter-spacing: -0.2px; }
+    .hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .currency-note { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .username-form {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 20px 26px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .username-label { font-size: 12px; font-weight: 650; }
+    .username-hint { margin: -4px 0 0; color: var(--muted); font-size: 12px; }
+    .username-input {
+      width: min(100%, 360px);
+      height: 40px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fcfcfb;
+      color: var(--ink);
+    }
+    .username-submit { padding: 9px 16px; font-size: 12px; font-weight: 650; }
+    .username-status { margin: 0; color: var(--green); font-size: 12px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead th {
+      padding: 0 14px 12px;
+      color: #87918a;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.85px;
+      text-transform: uppercase;
+    }
+    thead th:first-child, tbody th { padding-left: 0; }
+    thead th:not(:first-child) { text-align: right; }
+    .expense-heading { text-align: right; }
+    .expense-upload {
+      display: inline-block;
+      margin: 0 0 8px auto;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    .upload-status {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .upload-status:empty { display: none; }
+    tbody tr { border-top: 1px solid #f0f1ee; }
+    tbody th {
+      width: 32%;
+      padding: 10px 14px 10px 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    tbody td { padding: 7px 14px; }
+    tbody td:last-child { padding-right: 0; }
+    .money-input {
+      display: flex;
+      width: min(100%, 220px);
+      height: 38px;
+      align-items: center;
+      margin-left: auto;
+      padding: 0 10px;
+      border: 1px solid #e8ebe6;
+      border-radius: 8px;
+      background: #fcfcfb;
+      color: #89928c;
+      font-size: 12px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .money-input:focus-within { border-color: #91b9a2; background: white; }
+    .money-input input {
+      width: 100%;
+      min-width: 0;
+      padding: 0 0 0 6px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: right;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .money-input input::-webkit-inner-spin-button,
+    .money-input input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+    .money-input input { -moz-appearance: textfield; }
+
+    .chart-panel { min-height: 450px; }
+    .legend { gap: 18px; }
+    .legend-item { gap: 7px; color: #68736c; font-size: 11px; }
+    .chart-actions { display: flex; align-items: center; gap: 16px; }
+    .download-button {
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .chart-container { position: relative; height: 340px; }
+    .chart-fallback { padding: 30px 0; color: #a34a3d; font-size: 13px; }
+
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 28px, 520px); padding-top: 24px; }
+      .topbar { margin-bottom: 36px; }
+      .profile span { display: none; }
+      .heading-row { align-items: flex-start; margin-bottom: 24px; }
+      .year-label { padding: 8px 10px; font-size: 12px; }
+      .summary { gap: 9px; }
+      .summary-card { padding: 14px 12px; }
+      .summary-label { min-height: 28px; margin-bottom: 8px; font-size: 10px; }
+      .summary-value { font-size: clamp(15px, 4vw, 21px); }
+      .tabs { height: 54px; padding: 0 18px; }
+      .panel { padding: 20px 16px 24px; }
+      .panel-heading { align-items: flex-start; }
+      .username-form { padding: 18px 16px 20px; }
+      thead th { padding-right: 8px; padding-left: 8px; }
+      tbody th { width: auto; padding-right: 4px; font-size: 12px; }
+      tbody td { padding-right: 6px; padding-left: 6px; }
+      .money-input { width: 142px; height: 36px; padding: 0 7px; }
+      .chart-container { height: 300px; }
+      .legend { gap: 10px; }
+      .chart-actions { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">$</span><span>Bucks2Bar</span></div>
+      <div class="profile"><span>Personal overview</span><span class="avatar" aria-hidden="true">B2</span></div>
+    </header>
+
+    <section aria-labelledby="page-title">
+      <div class="heading-row">
+        <div>
+          <p class="eyebrow">Your money, made clear</p>
+          <h1 id="page-title">Yearly cash flow</h1>
+          <p class="intro">A simple view of what comes in and what goes out.</p>
+        </div>
+        <span class="year-label">January – December</span>
+      </div>
+
+      <div class="summary" aria-label="Yearly totals">
+        <article class="summary-card">
+          <p class="summary-label">Total income</p>
+          <p class="summary-value" id="total-income" aria-live="polite">$0.00</p>
+        </article>
+        <article class="summary-card">
+          <p class="summary-label">Total expenses</p>
+          <p class="summary-value" id="total-expenses" aria-live="polite">$0.00</p>
+        </article>
+        <article class="summary-card">
+          <p class="summary-label">Net balance</p>
+          <p class="summary-value net" id="net-balance" aria-live="polite">$0.00</p>
+        </article>
+      </div>
+
+      <section class="workspace" aria-label="Income and expense tracker">
+        <form class="username-form" id="username-form">
+          <label class="username-label" for="username">Username</label>
+          <p class="username-hint" id="username-help">At least 5 characters, with an uppercase letter, a number, and a special character.</p>
+          <input
+            class="username-input"
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            minlength="5"
+            pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).*"
+            title="Use at least 5 characters, including an uppercase letter, a number, and a special character."
+            aria-describedby="username-help username-status"
+            required>
+          <button class="username-submit" type="submit">Submit</button>
+          <p class="username-status" id="username-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="tabs" role="tablist" aria-label="Cash flow views">
+          <button class="tab" id="data-tab" type="button" role="tab" aria-selected="true" aria-controls="data-panel" tabindex="0">Data</button>
+          <button class="tab" id="chart-tab" type="button" role="tab" aria-selected="false" aria-controls="chart-panel" tabindex="-1">Chart</button>
+        </div>
+
+        <section class="panel" id="data-panel" role="tabpanel" aria-labelledby="data-tab">
+          <div class="panel-heading">
+            <div>
+              <h2>Monthly breakdown</h2>
+              <p class="hint">Enter your income and expenses for each month.</p>
+            </div>
+            <span class="currency-note">All amounts in USD</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col">Income (USD)</th>
+                  <th scope="col" class="expense-heading">
+                    <button class="expense-upload" id="upload-button" type="button" aria-describedby="upload-status">Upload file</button>
+                    <span>Expenses (USD)</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="month-rows"></tbody>
+            </table>
+          </div>
+          <input id="file-picker" type="file" accept=".csv,.pdf,.xls,.xlsx,application/pdf,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel chart-panel" id="chart-panel" role="tabpanel" aria-labelledby="chart-tab" hidden>
+          <div class="panel-heading">
+            <div>
+              <h2>Income vs. expenses</h2>
+              <p class="hint">Compare your cash flow month by month.</p>
+            </div>
+            <div class="chart-actions">
+              <div class="legend" aria-label="Chart legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#237a57"></span>Income</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#e5a15e"></span>Expenses</span>
+              </div>
+              <button class="download-button" id="download-chart" type="button">Download PNG</button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="cash-flow-chart" role="img" aria-label="Bar chart comparing monthly income and expenses in US dollars"></canvas>
+          </div>
+          <p class="chart-fallback" id="chart-fallback" hidden>Chart couldn't load. Check your connection and refresh the page.</p>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
